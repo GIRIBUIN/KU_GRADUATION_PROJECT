@@ -12,9 +12,11 @@ import 'package:ku_task_management/core/utils/list_defaults.dart';
 import 'package:ku_task_management/data/local/app_database.dart' as db;
 import 'package:ku_task_management/data/models/home_view_options.dart';
 import 'package:ku_task_management/data/models/task_models.dart';
+import 'package:ku_task_management/data/models/task_swipe_options.dart';
 import 'package:ku_task_management/data/repositories/drift_folder_repository.dart';
 import 'package:ku_task_management/data/repositories/drift_notification_repository.dart';
 import 'package:ku_task_management/data/repositories/drift_settings_repository.dart';
+import 'package:ku_task_management/data/repositories/settings_repository.dart';
 import 'package:ku_task_management/data/repositories/drift_sub_task_repository.dart';
 import 'package:ku_task_management/data/repositories/drift_tag_repository.dart';
 import 'package:ku_task_management/data/repositories/drift_task_repository.dart';
@@ -250,6 +252,55 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> swipeTask(
+    WidgetTester tester,
+    String id, {
+    required bool toRight,
+    String section = 'period',
+  }) async {
+    final target = row(id, section);
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(target);
+    await tester.flingFrom(
+      Offset(toRight ? rect.left + 64 : rect.right - 24, rect.center.dy),
+      Offset(toRight ? 220 : -220, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openSwipeSettings(WidgetTester tester) async {
+    await openDrawer(tester);
+    await tester.tap(find.byKey(const ValueKey('drawer-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('스와이프 동작'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> chooseSwipe(
+    WidgetTester tester,
+    String id,
+    TaskSwipeAction action,
+  ) async {
+    final field = find.byKey(ValueKey('swipe-setting-$id'));
+    await tester.scrollUntilVisible(
+      field,
+      150,
+      scrollable: find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(action.label).last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> dismissSheet(WidgetTester tester) async {
     await tester.tapAt(const Offset(8, 30));
     await tester.pumpAndSettle();
@@ -417,7 +468,7 @@ void main() {
   }
 
   testWidgets(
-    'home left edge swipe opens Drawer and closing keeps the current scope',
+    'home edge and interior section swipes open Drawer and keep the current scope',
     (tester) async {
       await add('미지정 일정', due: today);
       await pumpApp(tester);
@@ -428,8 +479,15 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('scope-list-kutodo:inbox')));
       await tester.pumpAndSettle();
       expect(row('미지정 일정'), findsOneWidget);
-      await tester.flingFrom(tester.getCenter(row('미지정 일정')), const Offset(150, 0), 1000);
+      // Rows own swipe actions; a section heading still opens the Drawer.
+      await tester.flingFrom(
+        tester.getTopLeft(find.byKey(const ValueKey('home-section-period'))) +
+            const Offset(160, 16),
+        const Offset(150, 0),
+        1000,
+      );
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('drawer-settings')), findsOneWidget);
       expect(
         tester
             .widget<ListTile>(
@@ -438,11 +496,13 @@ void main() {
             .selected,
         isTrue,
       );
-      await capture(tester, 'drawer-swipe');
+      await capture(tester, 'drawer-interior');
       await tester.dragFrom(const Offset(280, 300), const Offset(-270, 0));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('drawer-settings')), findsNothing);
       expect(row('미지정 일정'), findsOneWidget);
+      expect((await tasks.getTasks()).single.status, TaskStatus.active);
+      expect(find.byType(TaskDetailScreen), findsNothing);
       expect(tester.takeException(), isNull);
       await finish(tester);
     },
@@ -501,6 +561,187 @@ void main() {
       await finish(tester);
     },
   );
+
+  testWidgets(
+    'swipes complete, reopen, delete, restore and confirm permanent deletion through existing handlers',
+    (tester) async {
+      await add('스와이프 일정', due: today, list: 'course');
+      await pumpApp(tester);
+      // A short drag resets without committing an action.
+      await tester.dragFrom(
+        tester.getCenter(row('스와이프 일정')),
+        const Offset(40, 0),
+      );
+      await tester.pumpAndSettle();
+      expect((await tasks.getTaskById('스와이프 일정'))!.status, TaskStatus.active);
+      await swipeTask(tester, '스와이프 일정', toRight: true);
+      expect(
+        (await tasks.getTaskById('스와이프 일정'))!.status,
+        TaskStatus.completed,
+      );
+      expect(notifications.cancelled, contains('스와이프 일정'));
+      expect(find.byKey(const ValueKey('drawer-settings')), findsNothing);
+      await chooseScope(tester, 'completed');
+      await swipeTask(tester, '스와이프 일정', toRight: true, section: 'completed');
+      expect((await tasks.getTaskById('스와이프 일정'))!.status, TaskStatus.active);
+      await chooseScope(tester, 'all');
+      await swipeTask(tester, '스와이프 일정', toRight: false);
+      expect((await tasks.getTaskById('스와이프 일정'))!.status, TaskStatus.deleted);
+      await chooseScope(tester, 'trash');
+      await swipeTask(tester, '스와이프 일정', toRight: true, section: 'trash');
+      expect((await tasks.getTaskById('스와이프 일정'))!.status, TaskStatus.active);
+      expect((await tasks.getTaskById('스와이프 일정'))!.listId, 'course');
+      await chooseScope(tester, 'all');
+      await swipeTask(tester, '스와이프 일정', toRight: false);
+      await chooseScope(tester, 'trash');
+      await swipeTask(tester, '스와이프 일정', toRight: false, section: 'trash');
+      expect(find.text('영구 삭제할까요?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, '취소'));
+      await tester.pumpAndSettle();
+      expect((await tasks.getTaskById('스와이프 일정'))!.status, TaskStatus.deleted);
+      await swipeTask(tester, '스와이프 일정', toRight: false, section: 'trash');
+      await tester.tap(find.widgetWithText(FilledButton, '영구 삭제'));
+      await tester.pumpAndSettle();
+      expect(await tasks.getTaskById('스와이프 일정'), isNull);
+      expect(tester.takeException(), isNull);
+      await finish(tester);
+    },
+  );
+
+  testWidgets(
+    'swipe settings cancel without changes and save all four mappings across restart',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await settings.saveSettings(
+        (await settings.getSettings()).copyWith(
+          urgentDueDays: 7,
+          hiddenTagIds: {'tag-b'},
+          homeView: const HomeViewOptions(sort: HomeSort.newest),
+        ),
+      );
+      await add('설정 일정', due: today);
+      await pumpApp(tester);
+      await openSwipeSettings(tester);
+      await chooseSwipe(tester, 'right', TaskSwipeAction.edit);
+      await tester.tap(find.widgetWithText(TextButton, '취소'));
+      await tester.pumpAndSettle();
+      expect(
+        (await settings.getSettings()).taskSwipes.right,
+        TaskSwipeAction.complete,
+      );
+      await tester.tap(find.text('스와이프 동작'));
+      await tester.pumpAndSettle();
+      for (final id in ['right', 'left']) {
+        final field = find.byKey(ValueKey('swipe-setting-$id'));
+        expect(
+          tester
+              .widget<DropdownButton<TaskSwipeAction>>(
+                find.descendant(
+                  of: field,
+                  matching: find.byType(DropdownButton<TaskSwipeAction>),
+                ),
+              )
+              .items!
+              .map((i) => i.value)
+              .toList(),
+          normalSwipeActions,
+        );
+      }
+      await chooseSwipe(tester, 'right', TaskSwipeAction.edit);
+      await chooseSwipe(tester, 'left', TaskSwipeAction.complete);
+      await chooseSwipe(
+        tester,
+        'trash-right',
+        TaskSwipeAction.deletePermanently,
+      );
+      await chooseSwipe(tester, 'trash-left', TaskSwipeAction.restore);
+      final trashField = tester.widget<DropdownButton<TaskSwipeAction>>(
+        find.descendant(
+          of: find.byKey(const ValueKey('swipe-setting-trash-left')),
+          matching: find.byType(DropdownButton<TaskSwipeAction>),
+        ),
+      );
+      expect(trashField.items!.map((i) => i.value).toList(), trashSwipeActions);
+      await capture(tester, 'swipe-settings');
+      await tester.tap(find.widgetWithText(FilledButton, '저장'));
+      await tester.pumpAndSettle();
+      final saved = await settings.getSettings();
+      expect(
+        saved.taskSwipes.encode(),
+        const TaskSwipeOptions(
+          right: TaskSwipeAction.edit,
+          left: TaskSwipeAction.complete,
+          trashRight: TaskSwipeAction.deletePermanently,
+          trashLeft: TaskSwipeAction.restore,
+        ).encode(),
+      );
+      expect(saved.urgentDueDays, 7);
+      expect(saved.hiddenTagIds, {'tag-b'});
+      expect(saved.homeView.sort, HomeSort.newest);
+      await restart(tester);
+      await swipeTask(tester, '설정 일정', toRight: true);
+      expect(find.byType(TaskDetailScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('drawer-settings')), findsNothing);
+      await tester.enterText(find.byType(TextField).first, '스와이프로 편집');
+      await tester.tap(find.byTooltip('작업 상세 닫기'));
+      await tester.pumpAndSettle();
+      expect((await tasks.getTaskById('설정 일정'))!.title, '스와이프로 편집');
+      await swipeTask(tester, '설정 일정', toRight: false);
+      expect((await tasks.getTaskById('설정 일정'))!.status, TaskStatus.completed);
+      expect(tester.takeException(), isNull);
+      await finish(tester);
+    },
+  );
+
+  testWidgets('failed swipe retains the task row and can be retried', (
+    tester,
+  ) async {
+    final failing = _FailingSwipeTasks(database: database);
+    tasks = failing;
+    await add('실패 스와이프', due: today);
+    await pumpApp(tester);
+    await swipeTask(tester, '실패 스와이프', toRight: false);
+    expect((await tasks.getTaskById('실패 스와이프'))!.status, TaskStatus.active);
+    expect(row('실패 스와이프'), findsOneWidget);
+    expect(notifications.cancelled, isEmpty);
+    expect(find.textContaining('스와이프 작업 처리 중 오류'), findsWidgets);
+    failing.failDelete = false;
+    await swipeTask(tester, '실패 스와이프', toRight: false);
+    expect((await tasks.getTaskById('실패 스와이프'))!.status, TaskStatus.deleted);
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('failed swipe settings save retains the draft and allows retry', (
+    tester,
+  ) async {
+    final failing = _FailingSwipeSettings(database: database);
+    settings = failing;
+    await pumpApp(tester);
+    await openSwipeSettings(tester);
+    await chooseSwipe(tester, 'right', TaskSwipeAction.edit);
+    await tester.tap(find.widgetWithText(FilledButton, '저장'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('swipe-setting-right')), findsOneWidget);
+    expect(find.textContaining('설정을 저장하지 못했습니다.'), findsOneWidget);
+    expect(
+      (await settings.getSettings()).taskSwipes.right,
+      TaskSwipeAction.complete,
+    );
+    failing.failSave = false;
+    await tester.tap(find.widgetWithText(FilledButton, '저장'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('swipe-setting-right')), findsNothing);
+    expect(
+      (await settings.getSettings()).taskSwipes.right,
+      TaskSwipeAction.edit,
+    );
+    expect(tester.takeException(), isNull);
+    await finish(tester);
+  });
 
   testWidgets(
     'selected Drawer row does not paint behind the fixed settings footer',
@@ -1581,6 +1822,26 @@ class _FailingDetailReminders extends DriftNotificationRepository {
   Future<NotificationSetting> save(NotificationSetting setting) {
     if (failSave) throw StateError('test reminder save failure');
     return super.save(setting);
+  }
+}
+
+class _FailingSwipeTasks extends DriftTaskRepository {
+  _FailingSwipeTasks({required super.database});
+  bool failDelete = true;
+  @override
+  Future<Task> markDeleted(String id) {
+    if (failDelete) throw StateError('test swipe failure');
+    return super.markDeleted(id);
+  }
+}
+
+class _FailingSwipeSettings extends DriftSettingsRepository {
+  _FailingSwipeSettings({required super.database});
+  bool failSave = true;
+  @override
+  Future<AppSettings> saveSettings(AppSettings settings) {
+    if (failSave) throw StateError('test settings save failure');
+    return super.saveSettings(settings);
   }
 }
 

@@ -51,3 +51,12 @@ app.*.map.json
 
 # Local agent instructions
 /AGENT.md
+
+# Local presentation drafts, build artifacts and private device reports.
+# Curated public materials are tracked in docs/materials and docs/media.
+/output/
+/.meeting-build/
+/.meeting-revision/
+/.presentation-build/
+/.chart-data-*/
+/kutodo-current.diff

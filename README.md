@@ -1,26 +1,85 @@
+<img src="assets/images/icon.png" alt="KUTODO icon" width="80" height="80" />
+
 # KUTODO
 
-eCampus에서 가져온 학업 할 일과 개인 할 일을 함께 관리하는 Flutter 앱.
-건국대학교 컴퓨터공학부 졸업프로젝트이며 팀원은 이의빈, 이유환, 최정길이다.
+eCampus에서 가져온 학업 할 일과 개인 할 일을 함께 관리하는 Flutter 앱입니다.
+건국대학교 컴퓨터공학부 졸업프로젝트로, **2026년 1·2학기**에 이의빈·이유환·최정길이 개발했습니다.
 
-현재 기준: **2026-11-15 · main · Drift DB v7**. 과거 계획과 현재 구현은 [문서 안내](docs/README.md)에서 구분한다.
+[최종 발표 PDF](docs/materials/final/KUTODO_2026_최종발표.pdf) · [통합 발표 PPTX](docs/materials/final/README.md) · [학기별 성과와 역할](docs/학기별%20개발%20성과와%20역할.md) · [개발 문서](docs/README.md)
 
-## 현재 구현
+## 주요 화면
 
-| 영역 | 동작 |
+<table>
+  <tr><th>홈</th><th>폴더·과목 목록</th><th>캘린더</th></tr>
+  <tr>
+    <td><img src="docs/media/s24/home.png" alt="기간과 상태별 할 일을 조회하는 홈" width="240" /></td>
+    <td><img src="docs/media/s24/drawer.png" alt="eCampus 폴더 아래 과목별 목록" width="240" /></td>
+    <td><img src="docs/media/s24/calendar.png" alt="가져온 할 일을 확인하는 주간 캘린더" width="240" /></td>
+  </tr>
+</table>
+
+Galaxy S24에서 촬영한 최신 통합본 화면입니다. [가져오기 검토·빠른 추가 화면](docs/media/README.md)도 함께 정리했습니다.
+
+## 주요 기능
+
+- **할 일 관리**: 생성·수정·완료·휴지통·복원, 메모·우선순위·알림·서브 작업
+- **폴더 → 목록 → 할 일**: 폴더 한 단계로 목록을 묶고, 모든 할 일은 목록 하나에 소속. 태그는 별도로 복수 연결
+- **홈**: Drawer로 조회 범위를 선택하고 날짜/기간·정렬·필터 적용. 마지막 조회 기간 저장
+- **캘린더**: 월/주 보기와 선택 날짜의 할 일. 홈과 같은 상세·완료 처리 사용
+- **eCampus 가져오기**: WebView 로그인 → HTML 파싱 → 기존 원본과 비교 → 사용자 검토 → 선택 반영
+- **Android 홈 위젯**: 오늘·이번 주·월간 달력, 일정 조회·갱신. 오늘/주간 위젯에서 완료·해제·빠른 추가
+
+eCampus는 사용자가 실행하는 읽기 전용 가져오기입니다. 신규·변경·누락 항목을 검토하며, 사용자가 작성한 메모·목록·태그는 유지합니다. 로그인 정보를 설정/DB에 저장하지 않으며, 처리 후 세션을 정리하는 정책입니다. 결과 검토는 현재 별도 화면입니다.
+
+## 학기별 개발
+
+| 기간 | 진행 내용 | 결과·자료 |
+| --- | --- | --- |
+| 1학기 | 학업·개인 일정 통합 요구 정의, 역할 분담, Flutter 기본 화면과 eCampus 수집·가공·로컬 저장 연결 | [연구계획서](docs/materials/KUTODO_2026_1학기_연구계획서.pdf), 기본 앱 구현 |
+| 2학기 | DB v5→v6→v7 개선·이관, 가져오기 검토와 사용자 데이터 보존, 폴더·목록·태그 재정리, 홈·캘린더·위젯 개선 | [2학기 미팅](docs/materials/KUTODO_2026_2학기_미팅.pdf), [측정·검증](docs/검증%20및%20측정.md), [최종 발표](docs/materials/final/README.md) |
+
+지난 미팅의 역할 구체화, DB 개선 근거 기록, 위젯 접근성 보완을 중심으로 진행했습니다. 공식 연동 문의에서 외부 앱·서비스 연동을 제공하지 않는다는 답변을 받았으며, 기기 간 동기화는 이번 구현에 포함하지 않았습니다. [미팅 이후 보완 사항과 남은 범위](docs/학기별%20개발%20성과와%20역할.md)를 구분해 기록했습니다.
+
+## 역할 분담
+
+| 팀원 | 주요 담당 | 실제 작업 |
+| --- | --- | --- |
+| 이의빈 | 홈 UI/UX·오늘/주간 위젯 | 홈 화면 시각 구성·상태 칩·빈 화면, 위젯 페이지·상태 갱신·빠른 등록, 전용 Flutter 엔진 사전 준비 |
+| 이유환 | 캘린더·월간 위젯 | 앱 월/주 캘린더, Android 위젯 오프라인 처리, 월간 달력 위젯·크기 조절 |
+| 최정길 | 데이터·eCampus·통합 | DB 재설계·이관·측정, 원본 비교·검토·반영·세션 정책, 분류와 공통 할 일 흐름, 위젯 DB 호환·main 통합·문서화 |
+
+공통으로 기능·데이터 규칙을 조율하고 통합 결과를 확인했습니다. 학기별 담당과 대표 커밋은 [역할 기록](docs/학기별%20개발%20성과와%20역할.md)에 있습니다.
+
+### 최정길
+
+- eCampus 원본과 사용자 Task를 분리해 재가져오기 시 사용자 편집을 보존
+- 개별 관계 조회를 일괄 조회로 바꾸고 조회 시간·SELECT 수를 전후 측정
+- DB v7에서 폴더·목록을 분리하고 필수 목록 소속·기존 데이터 이관 검증
+- NEW/CHANGED/MISSING 검토, transaction 반영, 마감 변경 후 알림 재예약·세션 정리 연결
+- 팀원 위젯을 변경된 DB·목록 규칙에 맞춰 통합하고 검증·발표 근거 정리
+
+## 개선 결과와 검증
+
+DB v5→v6의 목록 조회에서 Task별 관계 조회를 줄였습니다.
+
+| 합성 할 일 수 | 조회 중앙값: 변경 전 → 후 | 조회당 SELECT: 변경 전 → 후 |
+| --- | ---: | ---: |
+| 100 | 16.204 → 4.3145 ms | 201 → 3 |
+| 1,000 | 96.2755 → 20.5745 ms | 2,001 → 5 |
+
+같은 Windows 환경의 Drift 메모리 DB에서 예열 3회·반복 10회로 측정했습니다. 1,000개 기준 중앙값은 약 **78.6% 감소**했습니다. 이 수치는 Android 전체 앱이나 DB v7의 성능 측정이 아닙니다. [조건·원본·한계](docs/검증%20및%20측정.md)를 함께 남겼습니다.
+
+11월 28일 통합 기준 Flutter 316건·Android 위젯 23건이 통과했고, 상단 가져오기/보기 조정 복원 후 홈 61건을 별도 확인했습니다. 서로 겹치는 테스트 수는 합산하지 않습니다. S24에서 로그인·미리보기·선택 반영까지 확인했습니다. [통합 검증 요약](docs/evidence/integration/latest-main-20261128.json)
+
+## 기술 구성
+
+| 영역 | 기술 |
 | --- | --- |
-| 할 일 | 생성·수정·완료·휴지통·복원·영구 삭제, 메모·우선순위·알림 |
-| 분류 | 폴더 → 목록 → 할 일. 할 일은 목록 하나에 필수 소속되고 태그는 별도로 복수 연결 |
-| 미지정 | 직접 만든 할 일의 기본 목록. Drawer의 목록 구역 맨 위에 고정 |
-| 홈 | Drawer 범위 + 날짜/기간 + 정렬/필터. 마지막 조회 기간 저장 |
-| 공통 목록 | 우선순위 배경, D-N/D+N/D-day와 시간, 서브 작업 펼치기·체크, 길게 눌러 상세 |
-| 캘린더 | 월/주 보기, 선택 날짜의 할 일, 기존 생성·상세·완료 연결 |
-| eCampus 가져오기 | WebView 로그인 → HTML 조회·파싱 → 비교·검토 → 선택 반영 → 세션 정리 |
-| Android 위젯 | 오늘/이번 주, 페이지 이동, 완료·해제, 소속 목록 표시, 목록 선택 빠른 추가, 자정 갱신 |
-
-eCampus 가져오기는 **사용자가 실행하는 읽기 전용 가져오기**다. 서버의 과제·제출 상태를 수정하지 않는다.
-로그인 정보를 앱 설정/DB에 저장하거나 로그인 세션을 장기 보관하는 기능은 제공하지 않는다.
-현재 결과 검토는 별도 미리보기 화면이며, 결과 Bottom Sheet 개편은 아직 구현하지 않았다.
+| 앱 | Flutter / Dart, StatefulWidget·FutureBuilder |
+| 저장 | Drift / SQLite, Repository·Service |
+| 가져오기 | flutter_inappwebview, http / html |
+| 알림 | flutter_local_notifications |
+| Android 위젯 | home_widget, Kotlin / RemoteViews |
 
 ## 실행
 
@@ -30,47 +89,23 @@ flutter devices
 flutter run -d <device-id>
 ```
 
-Android APK: `flutter build apk --debug` → `build/app/outputs/flutter-apk/app-debug.apk`.
-연결 기기에 기존 데이터를 지우지 않고 설치: `adb -s <device-id> install -r build/app/outputs/flutter-apk/app-debug.apk`.
-환경·위젯 등록·검증 명령은 [실행 및 개발 안내](docs/실행%20및%20개발%20안내.md)를 참고한다.
+APK 빌드: `flutter build apk --debug`. 환경·설치·위젯 등록·검증 명령은 [실행 및 개발 안내](docs/실행%20및%20개발%20안내.md)를 참고하세요.
 
-## 기술과 지원 범위
+실기기 확인 기준은 **Android / Galaxy S24**입니다. iOS·웹, 기기 간 동기화, OCR, 장기 로그인·주기적 조회는 완료 범위에 포함하지 않습니다. 학교 연동·배포 관련 조건은 [보안 정책](docs/보안%20정책.md), 후속 확인은 [다음 작업](docs/다음%20작업.md)에 정리했습니다.
 
-Flutter/Dart, Drift/SQLite, `flutter_inappwebview`, `http`/`html`, `flutter_local_notifications`, `home_widget`를 사용한다.
-화면 상태는 현재 `StatefulWidget`·`FutureBuilder`와 Repository/Service 연결로 관리한다.
-
-- 실제 설치·실행 및 테스트 기록이 있는 기준 기기: **Android / Galaxy S24**.
-- 지원 우선 목표: Android·iOS, 이후 웹. iOS 실행·배포와 웹의 인증/플러그인 호환 검증은 남아 있다.
-- 현재 네이티브 홈 위젯은 Android 구현이다. 과거 iOS 실험 이력은 보관 태그에 있다.
-- 기기 간 동기화, OCR 가져오기, 장기 로그인·주기적 eCampus 조회는 현재 기능에 포함하지 않는다.
-- 학교의 외부 연동 허용 범위와 배포 여부는 확정된 것으로 취급하지 않는다. [보안 정책](docs/보안%20정책.md) 참고.
-
-## 문서와 기록
-
-| 목적 | 문서 |
-| --- | --- |
-| 문서 전체 안내·용어 | [docs/README.md](docs/README.md) |
-| 현재 기능·화면 | [기능 설계](docs/기능%20설계.md), [화면 흐름](docs/화면%20흐름.md) |
-| DB 구조 | [데이터 모델](docs/데이터%20모델.md), [DB v7 관계도](docs/diagrams/db-v7.md), [DBML](docs/database.dbml) |
-| 실제 가져오기 흐름 | [eCampus 연동 구조 분석](docs/이캠퍼스%20연동%20구조%20분석.md) |
-| 측정·검증과 개선 과정 | [검증 및 측정](docs/검증%20및%20측정.md), [개선 작업 기록](docs/개선%20작업%20기록.md) |
-| 1학기 계획서·2학기 미팅 | [학기별 자료](docs/materials/README.md) |
-| 남은 일 | [다음 작업](docs/다음%20작업.md) |
-
-프로젝트명은 문서에서 **KUTODO**, 학교 시스템은 **eCampus**로 표기한다.
-학기별 원본 자료에는 당시 제목과 계획이 그대로 남아 있다.
-
-## 개발 구조
+## 저장소 구성
 
 ```text
-lib/app.dart                       앱 초기화·실제 저장소/알림/위젯 연결
-lib/data/local/                    DB v7·이관·Mapper
-lib/data/repositories/             저장소 계약과 Drift 구현
-lib/data/services/                 파싱·비교·반영·조회/위젯 처리
-lib/presentation/screens/main/     홈·Drawer·캘린더 연결·설정 메뉴
-lib/presentation/screens/sync/     로그인 진입·가져오기 검토
-lib/presentation/widgets/          공통 할 일 행·캘린더
-android/app/src/main/kotlin/       Android 위젯·백그라운드 갱신
+lib/data/local/                 DB v7·migration·Mapper
+lib/data/repositories/          저장소 계약과 Drift 구현
+lib/data/services/              조회·파싱·비교·반영·알림·위젯 처리
+lib/presentation/              홈·Drawer·캘린더·상세·가져오기 화면
+android/app/src/main/kotlin/   Android 네이티브 위젯
+test/                          Flutter 테스트
+docs/materials/                학기별 계획서·미팅·팀 통합 최종 발표
+docs/media/                    README·발표용 실기기 화면
+docs/evidence/                 측정·검증 기록
+docs/history/                  당시 작업·통합·보관 태그 기록
 ```
 
-최신 개발 브랜치는 main 하나다. 정리한 브랜치의 이력과 복구 위치는 [main 통합 기록](docs/history/main%20통합%20및%20브랜치%20정리%202026-11-15.md)에 있다.
+현재 개발 기준은 **main / DB v7**입니다. 앱 통합본은 `v0.1.0-integrated-20261128` 태그로 보존했습니다. [브랜치 통합·복구 기록](docs/history/main%20통합%20및%20브랜치%20정리%202026-11-28.md)

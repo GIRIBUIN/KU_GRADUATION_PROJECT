@@ -1,0 +1,51 @@
+{
+  "record_type": "summary_of_existing_2026_11_28_results_not_a_new_test_run",
+  "source_commit": "1995de4e1e26ceb9129d7fe68375edf7c8e15fd8",
+  "integration_merge": "9669620",
+  "source_tag": "v0.1.0-integrated-20261128",
+  "baseline_checks": {
+    "flutter_tests": 316,
+    "android_widget_tests": 23,
+    "analyze": "No issues found",
+    "scope": "integration baseline before toolbar restoration; overlapping with subsequent home tests"
+  },
+  "toolbar_followup_checks": {
+    "home_tests": 61,
+    "analyze": "No issues found",
+    "scope": "1995de4; not a new full-suite run"
+  },
+  "installed_build": {
+    "version_code": 9,
+    "apk_sha256": "450ce9fb28d1add00e300554336a67dd31681da4cf0dbf3b002ad6b3819b9ffc",
+    "device": "Galaxy S24 SM-S921N Android 17"
+  },
+  "import_apply": {
+    "verified_at": "2026-11-28T21:49:28.163432+09:00",
+    "source_commit": "1995de4",
+    "apk_version_code": 9,
+    "user_confirmed_apply": true,
+    "counts": {
+      "tasks": 10,
+      "ecampus_items": 10,
+      "ecampus_courses": 4,
+      "task_lists": 5,
+      "folder_groups": 1,
+      "import_sessions": 2
+    },
+    "original_tasks_preserved": true,
+    "new_task_count": 2,
+    "duplicate_source_keys": null,
+    "new_tasks_have_lists": true,
+    "new_tasks_share_course_list": true,
+    "database_integrity_check": "ok",
+    "task_data_changed_by_capture_script": false,
+    "session_cleanup_device_verification": false
+  },
+  "remaining_device_checks": [
+    "Session cleanup including cookies after success/cancel/error",
+    "Today/week/month widgets and resizing on Samsung launcher",
+    "Actual notification delivery and power restrictions"
+  ],
+  "known_issue": "WebView dismissal may emit evaluateJavascript MissingPluginException; reproduction and fix pending",
+  "sources": "Existing local output/device-validation/2026-11-28 verification, toolbar-restoration-verification and import-apply-confirmation reports; private paths and user data omitted"
+}

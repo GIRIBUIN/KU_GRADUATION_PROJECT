@@ -7,11 +7,17 @@ eCampus에서 가져온 학업 할 일과 개인 할 일을 함께 관리하는 
 
 [최종 발표 PDF](docs/materials/final/KUTODO_2026_최종발표.pdf) · [통합 발표 PPTX](docs/materials/final/README.md) · [학기별 성과와 역할](docs/학기별%20개발%20성과와%20역할.md) · [개발 문서](docs/README.md)
 
+**Android 설치:** [v0.1.1 APK 다운로드](https://github.com/GIRIBUIN/KU_GRADUATION_PROJECT/releases/download/v0.1.1/KUTODO-0.1.1-android.apk) · [릴리스 안내](https://github.com/GIRIBUIN/KU_GRADUATION_PROJECT/releases/tag/v0.1.1)
+
 ## 발표 및 시연
 
-| 최종 발표 | UI 시연 |
-| --- | --- |
-| [YouTube에서 보기](https://youtu.be/gma9HP5-IUY) | [YouTube에서 보기](https://youtu.be/w-3K3oa7_xM) |
+<table>
+  <tr><th>최종 발표</th><th>UI 시연</th></tr>
+  <tr>
+    <td align="center"><a href="https://youtu.be/gma9HP5-IUY"><img src="docs/media/thumbnails/presentation.png" alt="KUTODO 최종 발표 영상 보기" height="280" /></a></td>
+    <td align="center"><a href="https://youtu.be/w-3K3oa7_xM"><img src="docs/media/thumbnails/ui-demo.png" alt="KUTODO UI 시연 영상 보기" height="280" /></a></td>
+  </tr>
+</table>
 
 ## 주요 화면
 
@@ -106,4 +112,4 @@ docs/evidence/                 측정·검증 기록
 docs/history/                  당시 작업·통합·보관 태그 기록
 ```
 
-현재 개발 기준은 **main / DB v7**입니다. 앱 통합본은 `v0.1.0-integrated-20261128` 태그로 보존했습니다. [브랜치 통합·복구 기록](docs/history/main%20통합%20및%20브랜치%20정리%202026-11-28.md)
+현재 개발 기준은 **main / DB v7**이며, 설치용 APK는 **v0.1.1** 릴리스에 있습니다. 이전 앱 통합본도 `v0.1.0-integrated-20261128` 태그로 보존했습니다. [브랜치 통합·복구 기록](docs/history/main%20통합%20및%20브랜치%20정리%202026-11-28.md)

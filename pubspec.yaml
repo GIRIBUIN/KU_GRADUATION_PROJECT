@@ -1,7 +1,7 @@
 name: ku_task_management
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+10
 
 environment:
   sdk: ^3.11.3
@@ -40,5 +40,12 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path: assets/images/icon.png
+  adaptive_icon_background: "#F9F6EA"
+  adaptive_icon_foreground: assets/images/icon.png
+  adaptive_icon_foreground_inset: 11
+  remove_alpha_ios: true
+  background_color_ios: "#F9F6EA"
+  web:
+    generate: true
